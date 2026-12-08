@@ -13,15 +13,15 @@ Run Claude Code against a local model via [llama.cpp](https://github.com/ggergan
 ### 1. Start the server
 
 ```bash
-# Recommended preset (Gemma 4 26B, 64k ctx, thinking on by default)
-start-llama --preset gemma4-26b
+# Recommended preset (Qwen4 35B A3B Uncensored Q5_K_M, 64k ctx, thinking on by default)
+start-llama --preset qwen4-35b-a3b-uncensored
 
 # Different context size (aliases or raw integer)
-start-llama --preset gemma4-26b 128k
-start-llama --preset gemma4-26b 200000
+start-llama --preset qwen4-35b-a3b-uncensored 128k
+start-llama --preset qwen4-35b-a3b-uncensored 200000
 
 # Disable reasoning mode
-start-llama --preset gemma4-26b --no-thinking
+start-llama --preset qwen4-35b-a3b-uncensored --no-thinking
 
 # Any HuggingFace GGUF model
 start-llama <hf-repo:file> [ctx-size]

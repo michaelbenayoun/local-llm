@@ -20,41 +20,17 @@ resolve_ctx() {
 # Presets: set HF_MODEL, DEFAULT_CTX, and optionally EXTRA_FLAGS
 load_preset() {
   case "$1" in
-    gemma4-26b-a4b)
-      HF_MODEL="bartowski/google_gemma-4-26B-A4B-it-GGUF:Q6_K_L"
+    qwen4-35b-a3b-uncensored)
+      HF_MODEL="AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q5_K_M"
       DEFAULT_CTX="64k"
       DEFAULT_REASONING="on"
-      DEFAULT_REASONING_BUDGET="1024"
-      EXTRA_FLAGS="--temp 1.0 --top-p 0.95 --top-k 64"
-      echo "📋 Preset: Gemma 4 26B A4B (bartowski Q6_K_L, thinking budget: 1024)"
-      ;;
-    gemma4-26b-a4b-uncensored)
-      HF_MODEL="llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF:Q6_K"
-      DEFAULT_CTX="64k"
-      DEFAULT_REASONING="on"
-      DEFAULT_REASONING_BUDGET="1024"
-      EXTRA_FLAGS="--temp 1.0 --top-p 0.95 --top-k 64"
-      echo "📋 Preset: Gemma 4 26B A4B Ultra Uncensored Heretic (llmfan46 Q6_K, thinking budget: 1024)"
-      ;;
-    qwen3.6-27b)
-      HF_MODEL="unsloth/Qwen3.6-27B-GGUF:Q6_K"
-      DEFAULT_CTX="64k"
-      DEFAULT_REASONING="on"
-      # Thinking-mode params (general) per Qwen3 recommendations; -n caps output at 32k tokens
-      EXTRA_FLAGS="--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 -n 32768"
-      echo "📋 Preset: Qwen3.6 27B (unsloth Q6_K, thinking on)"
-      ;;
-    qwen3.6-35b-a3b-uncensored)
-      HF_MODEL="HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
-      DEFAULT_CTX="64k"
-      DEFAULT_REASONING="on"
-      # Thinking-mode params (general) per Qwen3 recommendations; -n caps output at 32k tokens
-      EXTRA_FLAGS="--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 -n 32768"
-      echo "📋 Preset: Qwen3.6 27B (unsloth Q6_K, thinking on)"
+      # Model card's long-context thinking preset (card uses -n 1024; we keep a 32k output cap)
+      EXTRA_FLAGS="--temp 0.35 --top-k 20 --top-p 0.9 --min-p 0 --repeat-penalty 1 --reasoning-effort high -n 32768"
+      echo "📋 Preset: Qwen4 35B A3B Uncensored (AtomicChat Q5_K_M, thinking on)"
       ;;
     *)
       echo "Unknown preset: $1"
-      echo "Available presets: gemma4-26b-a4b, gemma4-26b-a4b-uncensored, qwen3.6-27b, qwen3.6-35b-a3b-uncensored"
+      echo "Available presets: qwen4-35b-a3b-uncensored"
       exit 1
       ;;
   esac
@@ -102,9 +78,7 @@ if [ -z "$1" ]; then
   llama-server --cache-list 2>&1 | grep "^\s*[0-9]" | sed 's/^/  /'
   echo ""
   echo "🎛️  Available presets:"
-  echo "  gemma4-26b            → bartowski/google_gemma-4-26B-A4B-it-GGUF:Q6_K_L"
-  echo "  gemma4-26b-uncensored → llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF:Q6_K"
-  echo "  qwen3-27b             → unsloth/Qwen3.6-27B-GGUF:Q6_K  (thinking on, 32k out)"
+  echo "  qwen4-35b-a3b-uncensored → AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q5_K_M  (thinking on, 32k out)"
   echo ""
   echo "Usage:"
   echo "  $0 --preset <name> [ctx-size] [--thinking|--no-thinking] [--budget N]"
@@ -115,11 +89,8 @@ if [ -z "$1" ]; then
   echo "Budget:    --budget N  (-1 = unrestricted, 0 = off, N = token limit)"
   echo ""
   echo "Examples:"
-  echo "  $0 --preset gemma4-26b                          # 64k ctx, reasoning auto"
-  echo "  $0 --preset gemma4-26b --no-thinking            # reasoning off"
-  echo "  $0 --preset gemma4-26b --thinking --budget 2048 # cap at 2048 think tokens"
-  echo "  $0 --preset qwen3-27b                           # 128k ctx, thinking on"
-  echo "  $0 --preset qwen3-27b --no-thinking             # instruct mode"
+  echo "  $0 --preset qwen4-35b-a3b-uncensored                 # 64k ctx, thinking on"
+  echo "  $0 --preset qwen4-35b-a3b-uncensored --no-thinking    # instruct mode"
   echo "  $0 ggml-org/gemma-4-E4B-it-GGUF:Q4_K_M 32k"
   exit 1
 fi
